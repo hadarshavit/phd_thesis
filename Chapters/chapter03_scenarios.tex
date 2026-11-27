@@ -1,9 +1,10 @@
-\chapter{Scenarios and Algorithms}
-\label{ch:ch03:scenarios}
+\section{Scenarios and Algorithms}
+\label{sec:ch03:scenarios}
 
-In the previous chapter, we discussed how performance predictions can be used to select or configure an algorithm. We will now look at the problems on which we study these ideas. First, we introduce \gls{sat} and automated planning. In these settings, an instance can be a Boolean formula or a planning task. Next, we discuss black-box optimisation, including benchmarks where the task is to find good hyperparameters or a good neural network architecture. Finally, we introduce the datasets for tabular classification, the scenarios with repeated solver runs, and the setting where a model has to generalise to a different distribution.
+In~\cref{sec:ch02:background}, we discussed how performance predictions can be used to select or configure an algorithm. We will now look at the problems on which we study these ideas. First, we introduce \gls{sat} and automated planning. In these settings, an instance can be a Boolean formula or a planning task. Next, we discuss black-box optimisation, including benchmarks where the task is to find good hyperparameters or a good neural network architecture. Finally, we introduce the datasets for tabular classification, the scenarios with repeated solver runs, and the setting where a model has to generalise to a different distribution.
 
-\section{\glsentryshort{sat}}
+\subsection{\glsentryshort{sat}}
+\label{sec:ch03:sat}
 
 The \new{\gls{sat} problem} is a central and longstanding \textsf{NP}-complete problem~\citep{Karp72,BieEtAl21b}. It asks whether there exists a truth assignment that satisfies a Boolean formula $\varphi$ over variables $b_1,\ldots,b_{n_{\mathrm{var}}}$, typically expressed in \new{\gls{cnf}}:
 \begin{equation*}
@@ -11,7 +12,7 @@ The \new{\gls{sat} problem} is a central and longstanding \textsf{NP}-complete p
 \end{equation*}
 Here, each $\ell_{q,h}$ is a literal, i.e., either a variable $b_{h\prime}$ or its negation $\lnot b_{h\prime}$. The task is to decide whether there exists an assignment $\omega$ such that $\varphi(\omega) = \text{true}$. \Gls{sat} is of significant theoretical importance as one of the first problems proven \textsf{NP}-complete~\citep{Cook71}, and it underpins numerous practical applications in hardware and software verification~\citep{BieEtAl09}, automated planning~\citep{KauSel96}, and operations research~\citep{GomEtAl08}. Its significance has led to the development of a wide range of solvers, systematically benchmarked in annual \gls{sat} competitions (e.g.,~\citep{FroEtAl21,BalEtAl17,HeuEtAl19}).
 
-\subsection{Graph Representations of \glsentryshort{sat}}
+\subsubsection{Graph Representations of \glsentryshort{sat}}
 \label{sec:ch03:sat-graphs}
 
 As we saw above, a \gls{cnf} formula consists of clauses and literals. We can also represent their relationships as a graph. This is useful because changing the order of the clauses or the literals leaves the graph structure unchanged. In this thesis, we use four such representations~\citep{NudEtAl04b,HutEtAl14e,SelEtAl19}.
@@ -33,7 +34,7 @@ These graphs differ in what they tell us about a formula. For example, in a \gls
 
 In this thesis, we use these graphs in two ways. First, we can compute statistics of the graph and give them as features to an \gls{epm}. The SATzilla features discussed in~\cref{ch:ch04:rev_SATzilla} use this approach. Second, we can give the graph itself to a graph neural network and let it learn from the connections. We take this approach in GraphBench and describe the node and edge encodings in~\cref{ch:ch07:gnns_epms}.
 
-\section{Automated Planning}
+\subsection{Automated Planning}
 \label{sec:ch03:planning}
 
 In \new{automated planning}, we start with an initial state and a goal. The task is to find a sequence of actions that takes us from the initial state to a state that satisfies the goal. In classical propositional planning, we describe the task by
@@ -53,23 +54,23 @@ A plan $\pi=(o_1,\ldots,o_{n_{\mathrm{act}}})$ is valid if we can apply each act
 \end{equation*}
 In this setting, actions are deterministic and we know the full state. If actions have costs, we can also ask for a valid plan with the lowest total cost. Other planning formalisms allow us to specify requirements such as temporal and numerical constraints.
 
-\subsection{Planning Representations and Zenotravel}
+\subsubsection{Planning Representations and Zenotravel}
 
 We commonly specify planning tasks in the \Gls{pddl}. It lets us describe the actions once for the domain and then give the objects, initial state, and goal separately for each instance. How can we represent these tasks for performance prediction? One possibility is to use causal graphs, which describe dependencies between state variables, or domain transition graphs, which describe the possible changes to each variable. We can also compute features from the \gls{pddl} description, a planning graph, or a short probing run. Finally, if we put a bound on the plan length, we can translate the task into a \gls{sat} formula and use \gls{sat} features~\citep{KauSel96,FawEtAl14}.
 
 The planning scenario we use is LPG--Zenotravel~\citep{EggEtAl18}. In Zenotravel, the goal is to transport passengers between cities by aircraft. A plan must account for fuel and include refuelling actions when needed. LPG searches for a plan using local search over planning graphs~\citep{GerSer02}. Since this search uses randomness, repeated runs on the same Zenotravel instance allow us to study the distribution of running times.
 
-\section{Black-Box Optimisation}
+\subsection{Black-Box Optimisation}
 \label{sec:ch03:bbo}
 
-As discussed in the background chapter, in \new{\gls{bbo}} we learn about the objective by evaluating configurations. Let $\configurationSpace$ be the search space and $f:\configurationSpace\rightarrow\mathbb R$ the objective. We seek a configuration with the lowest objective value
+As discussed in~\cref{sec:ch02:bayesian_optimisation}, in \new{\gls{bbo}} we learn about the objective by evaluating configurations. Let $\configurationSpace$ be the search space and $f:\configurationSpace\rightarrow\mathbb R$ the objective. We seek a configuration with the lowest objective value
 \begin{equation*}
     \configuration^* \in \argmin_{\configuration\in\configurationSpace}
     f(\configuration).
 \end{equation*}
 The search space can contain continuous or discrete variables, or a combination of both. It can also contain constraints or parameters that are active only for certain configurations. Even when all variables are continuous, the objective can vary greatly from one problem to another. For example, it can have many local optima, or changing one variable can affect how we should set another. Synthetic benchmarks let us vary these properties while keeping the function and its optimum known to the benchmark designer.
 
-\subsection{\glsentryshort{bbob}}
+\subsubsection{\glsentryshort{bbob}}
 \label{sec:ch03:bbob}
 
 One example is the noiseless \Gls{bbob} suite, which is part of COCO~\citep{HanEtAl21} and is also available through IOHprofiler~\citep{DoeEtAl18,WanEtAl22,DeNEtAl24}. It contains 24 continuous, noiseless, single-objective function families that can be evaluated in different search dimensions $d_{\mathrm{in}}$. The functions are defined on $\mathbb R^{d_{\mathrm{in}}}$, and the standard search region is $[-5,5]^{d_{\mathrm{in}}}$. Their analytical construction lets us study how properties such as nonseparability, ill-conditioning, or the arrangement of local optima affect optimisation.
@@ -84,17 +85,17 @@ To obtain different instances from the same family, the benchmark shifts the sea
 \end{itemize}
 For example, we can optimise each coordinate independently in a separable function. In an ill-conditioned function, a step of the same size can change the objective by very different amounts depending on the direction. A multimodal function has several local optima. In that case, global structure describes how much the overall landscape helps an optimiser find the global optimum.
 
-\section{Hyperparameter Optimisation Benchmarks}
+\subsection{Hyperparameter Optimisation Benchmarks}
 \label{sec:ch03:hpo_benchmarks_overview}
 
 In \gls{hpo}, evaluating a configuration usually means training a model and measuring its performance. Doing this for every configuration in every run can be expensive. A surrogate-based benchmark fits a model to evaluations collected in advance and uses its predictions as objective values. This lets us repeat optimisation runs at a much lower cost. There can therefore be two surrogates in one experiment. The benchmark uses one to answer queries, and the optimiser may fit another to decide which configuration to query next.
 
-\subsection{PD1}
+\subsubsection{PD1}
 \label{sec:ch03:pd1}
 
 A PD1 task fixes what we train and which data we train on. For example, one task uses a wide ResNet on CIFAR-100. The search varies continuous training hyperparameters, such as the learning rate and momentum, and the objective is the validation error. We use four such target functions from the surrogate-based benchmark implementation used by~\citet{MalEtAl23}. In \gls{bbob}, the objective comes from an analytical expression. Here, the surrogate approximates validation errors obtained by training neural networks on data.
 
-\subsection{\glsentryshort{yahpo} Gym}
+\subsubsection{\glsentryshort{yahpo} Gym}
 \label{sec:ch03:hpo_benchmarks}
 
 \new{\Gls{yahpo} Gym}~\citep{PfiEtAl22} gives us another way to evaluate an \gls{hpo} method. Each scenario defines the configurations we can try and the quantities its surrogate predicts. An instance usually fixes the dataset. We can ask the surrogate for predictive performance, such as accuracy, or for a cost, such as training time. Some parameters let us change how many resources an evaluation uses. For example, we can vary the fraction of training data or the number of epochs.
@@ -103,7 +104,7 @@ The rbv2 scenarios cover random forests, decision trees, elastic-net models, sup
 
 Even for the same learning algorithm, rbv2 and iaml can give the optimiser different choices. For example, rbv2 allows it to choose an input-imputation method, which is fixed in iaml. Some ranges also differ, such as the number of boosting rounds for XGBoost. LCBench and FCNet provide additional spaces for tuning neural networks on tabular data~\citep{ZimEtAl21b,FalEtAl18}. In the experiments discussed here, we optimise predictive accuracy or express it as an equivalent loss. \Gls{yahpo} Gym also includes NAS-Bench-301, whose search space we describe in~\cref{sec:ch03:nas_bench301}.
 
-\section{Neural Architecture Search}
+\subsection{Neural Architecture Search}
 \label{sec:ch03:nas}
 
 So far, we have mostly considered tuning the settings of a given learning algorithm. In \new{\gls{nas}}, we search over the structure of a neural network, including which operations it uses and how they are connected~\citep{ElsEtAl19}. Let $\mathcal H$ be the space of architectures and let $\eta\in\mathcal H$ be one architecture. If we fix the training hyperparameters at $\configuration_0$, the objective and the best architecture are given by
@@ -125,31 +126,31 @@ The notation $\configurationSpace(\eta)$ allows different architectures to have 
 
 One way to describe an architecture is to use a directed acyclic graph. Operations are assigned to nodes or edges, and the connections describe how intermediate representations pass through the network. In a cell-based space, the search chooses smaller graphs that are repeated to build the whole network. As with the \gls{hpo} benchmarks above, we can use a surrogate to evaluate candidates in these largely discrete spaces without training each network from scratch.
 
-\subsection{NAS-Bench-301}
+\subsubsection{NAS-Bench-301}
 \label{sec:ch03:nas_bench301}
 
 NAS-Bench-301~\citep{ZelEtAl22} is an example of the fixed-hyperparameter setting. It uses the cell-based DARTS search space on CIFAR-10. To specify an architecture, we choose the operations and connections in the normal and reduction cells. A surrogate predicts validation performance and running time without a new training run. We can access this benchmark as a scenario in \gls{yahpo} Gym.
 
-\subsection{JAHS-Bench-201}
+\subsubsection{JAHS-Bench-201}
 \label{sec:ch03:jahs_bench201}
 
 JAHS-Bench-201~\citep{BanEtAl22} gives an example of joint search. It adds training hyperparameters to the cell-based NAS-Bench-201 space, so we can vary choices such as the learning rate and weight decay together with the network operations. This lets us study how the architecture and its training settings interact. The benchmark uses surrogates to predict performance and evaluation cost on CIFAR-10, Fashion-MNIST, and Colorectal Histology.
 
-\section{Machine Learning Datasets}
+\subsection{Machine Learning Datasets}
 \label{sec:ch03:tabular_data}
 
 When we select an algorithm for a tabular classification task, the dataset is the problem instance. Its inputs are numerical or categorical attributes. For example, two datasets can differ in how many observations or attributes they contain, how many classes they have, or how evenly observations are distributed among those classes.
 
-\subsection{OpenML CC-18 and the \glsentryshort{automl} Benchmark}
+\subsubsection{OpenML CC-18 and the \glsentryshort{automl} Benchmark}
 
 We use datasets from OpenML CC-18~\citep{BisEtAl21} and the classification tasks of the \gls{automl} Benchmark~\citep{GijEtAl24}. These collections give us tabular datasets from different domains and of different sizes. The tasks also provide predefined training and test splits for 10-fold cross-validation, so we can evaluate different learning algorithms on the same partitions.
 
-\section{Stochastic Solver Running Times}
+\subsection{Stochastic Solver Running Times}
 \label{sec:ch03:stochastic_solvers}
 
 We use seven scenarios introduced by~\citet{EggEtAl18}: six from \gls{sat} solving and one from automated planning, LPG--Zenotravel. Each scenario fixes a solver and a problem distribution, with 2\,000--12\,000 instances and 100 solver runs per instance. The performance metric is solver running time; the running-time observations, instance features, and preprocessing follow~\citet{EggEtAl18}.
 
-\section{Out-of-Distribution Generalisation}
+\subsection{Out-of-Distribution Generalisation}
 \label{sec:ch03:ood}
 
 So far, we have discussed how to compare methods on a collection of problems. A further question is how well a predictor works when its test data differ systematically from its training data. This is the setting of \new{out-of-distribution generalisation}~\citep{WilEtAl22}. Let $P_{\mathrm{train}}$ and $P_{\mathrm{test}}$ be different joint distributions over an input space $\mathcal U$ and a label space $\mathcal Y$. We learn a predictor $h$ from samples drawn from $P_{\mathrm{train}}$ and aim for a small expected prediction error under $P_{\mathrm{test}}$, given by
@@ -160,6 +161,6 @@ So far, we have discussed how to compare methods on a collection of problems. A 
 \end{equation*}
 Here, $\ell$ measures the prediction error on one example. We call the difference between the distributions a \emph{distribution shift}. For example, some inputs or labels may become more common, or the relationship between an input and its label may change. Therefore, a predictor that works well on the training distribution may perform poorly on the test distribution. What we can expect the predictor to generalise to depends on which changes we allow. In domain generalisation, we train without labelled data from the target domain, often using data from several source domains.
 
-\subsection{OOD-Chameleon}
+\subsubsection{OOD-Chameleon}
 
 OOD-Chameleon~\citep{JiaTen25} studies how to select a method for \gls{ood} generalisation in vision and language tasks. For example, the selector can use the imbalance of training labels as a feature of the task. It uses these features to select among methods designed for different kinds of shift. The benchmark shows that their relative performance varies with the task and the shift. This gives us another use case for algorithm selection.

@@ -1,5 +1,7 @@
 
-\chapter{Introduction}\label{ch:ch01:introduction}
+\chapter{Introduction and preliminaries}\label{ch:ch01:introduction}
+
+\section{Introduction}
 
 \Gls{ai} has made substantial progress in recent decades. Modern \gls{ai} methods solve problems across a wide range of domains: they classify images~\citep{HeEtAl16}, process natural language~\citep{DevEtAl19}, plan sequences of actions to achieve goals~\citep{GerSer02}, verify hardware and software systems~\citep{BraMis10,ClaEtAl04}, and search for high-quality solutions to difficult optimisation problems~\citep{KhaEtAl17}.
 More recently, large language models (LLMs) have revolutionised the world with their ability to solve complex tasks, such as automated coding~\citep{CheEtAl21}.
@@ -29,10 +31,9 @@ By this point, we hope that we convinced the reader regarding the importance of 
 % Every algorithm is taking a different approach to solve it. For example, in the field of tabular classification, one approach can use an enesemble of traditional methods, such as random forest and SVMs, while other approaches can use foundation models. Choosing the right algorithm for the task depends on the dataset in hand, the available computational resources and other considerations that the user chooses.
 
 
-% \section{Challenges in the Field}
+% \subsection{Challenges in the Field}
 
-\section{Obtaining Better Representations of Problem Instances and Search Spaces}
-\sectionmark{Representations of Instances and Search Spaces}
+\subsection{Obtaining Better Representations of Problem Instances and Search Spaces}
 
 As previously introduced, an EPM uses information about problem instances and algorithm configurations to predict performance. When predictions are made across instances, descriptive features provide this information. Such features have supported performance prediction, algorithm selection and configuration in \gls{sat} for many years (see, e.g., \citealp{NudEtAl04,XuEtAl08,HutEtAl11,HutEtAl14}). However, their usefulness depends on whether they can be computed reliably within the available budget. The widely used SATzilla feature extractor had become difficult to apply to contemporary instances: solvers, preprocessors, instance sizes and computing systems had changed substantially since its implementation. Compilation problems, memory requirements and hard-coded time limits could prevent features from being computed at all~\citep{ShaHoo24}. This limits the information available for prediction, selection and explainability.
 
@@ -53,8 +54,7 @@ Finally, we investigate how the approximation of a search space can adapt during
     \item \fullcite{ShaEtAl25d}
 \end{itemize}
 
-\section{Building and Assessing Predictive Models and Surrogate Models}
-\sectionmark{Predictive Models and Surrogate Models}
+\subsection{Building and Assessing Predictive Models and Surrogate Models}
 
 Once a representation is available, a predictive model can use it to estimate performance and support algorithmic decisions. Established tabular EPMs can learn from hand-crafted instance features~\citep{HutEtAl14}, while surrogate models can guide the choice of configurations in Bayesian optimisation~\citep{Garnett23}. However, a tabular model receives summaries of an instance rather than the relationships from which those summaries were derived. For a Boolean formula, for example, statistics of variables and clauses may omit information that could be learned directly from their connections~\citep{SelEtAl19}. Developing predictive models that use this structure is therefore one way to improve performance prediction.
 
@@ -70,8 +70,7 @@ Next, we investigate where surrogate predictions need to be accurate for Bayesia
     \item \fullcite{ShaHoo25}
 \end{itemize}
 
-\section{Making Performance Prediction Easier to Understand, Compare, and Use}
-\sectionmark{Understanding, Comparing, and Using Predictions}
+\subsection{Making Performance Prediction Easier to Understand, Compare, and Use}
 
 As discussed in the opening of this chapter, EPMs can also help us understand algorithm behaviour. Explaining which features affect a prediction can reveal properties associated with good or poor performance. However, predicting and explaining a single statistic, such as mean running time, leaves out run-to-run variation. For randomised algorithms, this variation can matter when users care about consistency or the risk of a long run. Distributional predictors can capture it~\citep{EggEtAl18,TueBur21}, but their parameters are not always directly interpretable. We therefore need explanations that relate instance features to meaningful properties of the predicted distribution, including its scale, variability and tail behaviour.
 
@@ -87,7 +86,7 @@ To make methods easier to compare and apply, we introduce \gls{asf}, a problem-a
     \item \fullcite{ShaHoo25d}
 \end{itemize}
 
-\section{Structure of the Dissertation}
+\subsection{Structure of the Dissertation}
 
 The order of the dissertation follows the dependency structure of empirical performance prediction.
 Part~I introduces empirical performance prediction, algorithm selection, Bayesian optimisation, and the problem domains and benchmark scenarios used in the contribution chapters.
@@ -95,3 +94,6 @@ Part~II, \emph{Better Features}, starts with the inputs to performance models: r
 Part~III, \emph{Better Models}, then studies how to improve the models themselves, from graph neural empirical performance models to surrogate models whose accuracy is aligned with optimisation performance.
 Part~IV, \emph{Better Insights}, asks how these methods can be explained and used more broadly, through distribution-level explanations and reusable algorithm selection software.
 Finally, Part~V synthesises the results and discusses how the contributions fit together into a broader view of empirical performance prediction as a practical tool for building more adaptive \gls{ai} systems.
+
+\input{Chapters/Chapter02_background}
+\input{Chapters/chapter03_scenarios}

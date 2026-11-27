@@ -1,9 +1,9 @@
 
-\chapter{Background}\label{ch:ch02:background}
+\section{Background}\label{sec:ch02:background}
 
-In the introduction, we discussed what empirical performance prediction means and gave examples of how it is used. In this chapter, we first look more closely at what goes into a performance model and what it can predict. We then introduce two of its use cases, algorithm selection and Bayesian optimisation. The problems and benchmarks on which we study these methods are introduced in~\cref{ch:ch03:scenarios}.
+In the introduction, we discussed what empirical performance prediction means and gave examples of how it is used. Here, we first look more closely at what goes into a performance model and what it can predict. We then introduce two of its use cases, algorithm selection and Bayesian optimisation. The problems and benchmarks on which we study these methods are introduced in~\cref{sec:ch03:scenarios}.
 
-\section{Empirical Performance Prediction}
+\subsection{Empirical Performance Prediction}
 \label{sec:ch02:empirical_performance_prediction}
 
 First, we need to specify whose performance we wish to predict and on which problem. Let $\algo$ be a parameterised algorithm from a set of algorithms $\algorithmSpace$. A configuration $\configuration\in\configurationSpace$ assigns values to the parameters of $\algo$. For an instance $\instance\in\instanceSpace$, we write its features as $\instanceFeatures = [\instanceFeature_1, \ldots, \instanceFeature_{d_z}]^{\top} \in \mathbb{R}^{d_z}$. These features describe the instance to the model.
@@ -28,11 +28,11 @@ Finally, when an algorithm uses randomness, repeated runs with the same inputs c
 
 So far, we have treated the prediction as a single number for each metric, such as the mean or median running time. If we also want to know how much the running time varies or how often very long runs occur, we can predict a conditional distribution $\rho(y \mid \modelInput)$~\citep{EggEtAl18a}. We describe this setting below.
 
-\subsection{Applications and Instance Features}
+\subsubsection{Applications and Instance Features}
 
 \glspl{epm} have been developed for a wide range of tasks, including automated algorithm selection~\citep{XuEtAl08, Kotthoff16}, algorithm configuration and parameter tuning~\citep{HutEtAl12, HutEtAl06}, data centre and cloud scheduling~\citep{LeeEtAl25, IslEtAl12, SaxEtAl23, PhaEtAl20}, compiler optimisation~\citep{YotEtAl03, AshEtAl19}, and database query optimisation~\citep{WuEtAl13}. \glspl{epm} require a set of features describing instances as an input to the model. For $\mathcal{NP}$-complete problems, high-level properties of instances are encoded to serve as an instance identifier, such as the SATzilla features for \gls{sat}~\citep{HutEtAl14,ShaHoo24} and causal-graph or planning-graph features for automated planning~\citep{FawEtAl14}.
 
-\subsection{Performance Distribution Prediction}
+\subsubsection{Performance Distribution Prediction}
 \label{sec:ch02:distribution_prediction}
 
 Consider running the same stochastic solver more than once on a given instance. Even with the same configuration, different random choices can lead to different running times. Let $\xi$ denote the random choices made during a run. Once we fix the solver $\algo$, configuration $\configuration$, and instance $\instance$, we can write the running time and the probability of finishing by time $u$ as
@@ -60,18 +60,18 @@ To capture the complete run-to-run variation of stochastic algorithms, \citet{Eg
 
 To improve predictive quality in data-scarce regimes, \emph{BayesDistNet}~\citep{TueBur21} replaces the deterministic network with a \Gls{bnn}. During inference, BayesDistNet generates running-time samples by repeatedly evaluating the \gls{bnn} with different weight samples, subsequently fitting a parametric distribution post-hoc. While effective with few training runs, this sampling-based inference introduces substantial computational overhead. Furthermore, because \gls{bnn} predictions rely on stochastic weight samples, feature attribution becomes unstable and computationally prohibitive, making it ill-suited for explainability.
 
-\section{Algorithm Selection}
+\subsection{Algorithm Selection}
 \label{sec:ch02:algorithm_selection}
 
-In this section, we introduce the algorithm selection problem and its components, including a formal definition, common baselines and use cases. We also relate it to multi-class classification and empirical performance prediction.
+We introduce the algorithm selection problem and its components, including a formal definition, common baselines and use cases. We also relate it to multi-class classification and empirical performance prediction.
 
-\subsection{Formal Definition}
+\subsubsection{Formal Definition}
 Given a set of problem instances $\instanceSpace$ (which can be, for example, datasets), instance features $\featureSpace$, a set of algorithms $\algorithmSpace$ and a performance metric $p:\algorithmSpace \times \instanceSpace \rightarrow \mathbb{R}$ (for example, predictive accuracy or running time), the algorithm selection problem~\citep{Rice76} seeks to find a selector $S:\featureSpace\rightarrow\algorithmSpace$ such that the performance of $S$ on the instances $\instanceSpace$ is optimal according to $p$~\citep{KerEtAl19}.
 
 Extensions include the use of \textit{algorithm features}, which are combined with the instance features to predict the best algorithm for each problem instance. For simplicity, for the remainder of the section, we assume that the goal is to minimise $p$.
 In algorithm selection, the ideal goal is to reach the performance of the \gls{vbs} (\emph{i.e.}, perfect selector). Furthermore, the selection must be better than the \gls{sbs} in order to make the use of algorithm selection worthwhile.
 
-\subsection{Algorithm Selection Pipelines}
+\subsubsection{Algorithm Selection Pipelines}
 \begin{figure}[tbp]
     \centering
     \begin{tikzpicture}[
@@ -180,7 +180,7 @@ Additionally, for algorithm selection, there is a need for two additional, probl
 \end{itemize}
 An overview of the algorithm selection pipeline is presented in~\cref{fig:ch02:asf_pipeline}.
 
-\subsection{Algorithm Selection versus Multi-Class Classification}
+\subsubsection{Algorithm Selection versus Multi-Class Classification}
 A common mistake among newcomers to algorithm selection is to treat it as a standard multi-class classification problem.
 Although an algorithm selector predicts one algorithm from a finite set and
 
@@ -191,16 +191,16 @@ In that case, selecting the second-best algorithm is a reasonable error.
 A plain multi-class classifier, however, treats this outcome as equally wrong as choosing an algorithm that performs very poorly on the instance.
 As we show in our ASlib experiments (\cref{sec:ch10:aslib_appendix}), multi-class classifiers can indeed perform far below the other methods in practice.
 
-\subsection{Performance Prediction versus Ranking}
+\subsubsection{Performance Prediction versus Ranking}
 
 To model performance, one should account for the distribution of the performance, which can require preprocessing of the labels, such as log-transformation~\citep{HutEtAl14}. However, \gls{epm}-based algorithm selection is often not the practically best approach, essentially because accurately predicting exact performance values is generally a harder task than determining the relative ranking of algorithms.
 
-\section{Bayesian Optimisation}
+\subsection{Bayesian Optimisation}
 \label{sec:ch02:bayesian_optimisation}
 
 In the introduction, we saw that tuning a learning algorithm can improve its performance. We will now define the tuning problem and show how Bayesian optimisation uses predictions to choose which configuration to try next. We use this setting in~\cref{ch:ch06:dymbo,ch:ch08:noisy_oracle}.
 
-\subsection{Hyperparameter Optimisation}
+\subsubsection{Hyperparameter Optimisation}
 \label{sec:ch02:hpo}
 
 The goal of \new{\gls{hpo}} is to find the settings of a learning algorithm that give the lowest validation loss~\citep{BisEtAl23}. To define this task, let $\algo$ be the learning algorithm and $\configurationSpace$ its hyperparameter configuration space. We fix the training data $\mathcal D_{\mathrm{train}}$ and the validation data $\mathcal D_{\mathrm{validate}}$. For a configuration $\configuration\in\configurationSpace$, we denote the algorithm with those settings by $\algo_{\configuration}$. The objective and its minimiser are given by
@@ -219,7 +219,7 @@ What does a configuration contain? For example, it can specify a continuous lear
 
 For each configuration we try, we usually have to train and validate a model. This can make a single evaluation expensive and motivates using the results of previous evaluations to choose which configuration to try next.
 
-\subsection{Bayesian Optimisation}
+\subsubsection{Bayesian Optimisation}
 \label{sec:ch02:bac_bo}
 
 \Gls{bo}~\citep{Mockus12b,Garnett23,Frazier18b,Kushner62,Kushner64b} is a family of surrogate-based algorithms for efficient global optimisation of black-box problems.
@@ -264,7 +264,7 @@ With $e_{\mathrm{RF}}(\configuration)$ being the prediction of a tree $e_{\mathr
 \gls{bo} proceeds iteratively until a termination criterion is met. In each iteration, it optimises the acquisition function by repeatedly querying the surrogate model to generate a pool of candidate solutions. It then evaluates the most high-potential solutions (\emph{i.e.}, the solutions that maximise the acquisition function) from this pool,
 refines the surrogate model based on the new observations, and updates the optimum if the new point improves upon the true function value of the best observation so far.
 
-\subsection{Acquisition Functions}
+\subsubsection{Acquisition Functions}
 \label{sec:ch02:acquisition_functions}
 
 We now look at how an acquisition function turns the predictions of a surrogate into a decision about where to sample next. We use the notation of~\cref{ch:ch08:noisy_oracle}.
