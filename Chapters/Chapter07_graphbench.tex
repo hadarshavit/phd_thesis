@@ -11,7 +11,7 @@
 
 \section{Introduction}
 
-This chapter opens the modelling part of the thesis by returning to the \gls{sat} representation problem of~\cref{ch:ch04:rev_SATzilla}. Instead of supplying only hand-crafted summaries to a tabular model, we investigate models that learn from the relationships within a formula. This offers a complementary route to better empirical performance prediction, with computational feasibility forming part of the assessment.
+This chapter returns to the \gls{sat} representation problem of~\cref{ch:ch04:rev_SATzilla}. We investigate models that learn from the relationships within a formula. This offers a complementary route to better empirical performance prediction, with computational feasibility forming part of the assessment.
 
 \gls{sat} solvers exhibit \emph{performance complementarity}: the most effective solver depends on the instance. \Glspl{epm} can exploit this variation by predicting solver running times, while algorithm selectors use instance information to choose a solver~\citep{Rice76b,XuEtAl08b,HutEtAl14e}. As discussed in~\cref{ch:ch04:rev_SATzilla}, the SATzilla features summarise syntactic properties, graph statistics, and observations from short solver runs to describe a \gls{sat} instance for such purposes. These summaries make performance prediction and algorithm selection possible through tabular learning, but the learning algorithm does not directly observe the relationships between variables and clauses from which those summaries were derived, thus might miss important information.
 
