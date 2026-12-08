@@ -26,14 +26,7 @@ In practice, collecting performance data introduces several difficulties. First,
 
 Finally, when an algorithm uses randomness, repeated runs with the same inputs can give different outcomes. We may have only a few observations from which to learn, particularly when each run is expensive. The scale of the target can also vary across scenarios, which affects whether a transformation such as taking the logarithm is useful.
 
-So far, we have treated the prediction as a single number for each metric, such as the mean or median running time. If we also want to know how much the running time varies or how often very long runs occur, we can predict a conditional distribution $\rho(y \mid \modelInput)$~\citep{EggEtAl18a}. We describe this setting below.
-
-\subsubsection{Applications and Instance Features}
-
-\glspl{epm} have been developed for a wide range of tasks, including automated algorithm selection~\citep{XuEtAl08, Kotthoff16}, algorithm configuration and parameter tuning~\citep{HutEtAl12, HutEtAl06}, data centre and cloud scheduling~\citep{LeeEtAl25, IslEtAl12, SaxEtAl23, PhaEtAl20}, compiler optimisation~\citep{YotEtAl03, AshEtAl19}, and database query optimisation~\citep{WuEtAl13}. \glspl{epm} require a set of features describing instances as an input to the model. For $\mathcal{NP}$-complete problems, high-level properties of instances are encoded to serve as an instance identifier, such as the SATzilla features for \gls{sat}~\citep{HutEtAl14,ShaHoo24} and causal-graph or planning-graph features for automated planning~\citep{FawEtAl14}.
-
-\subsubsection{Performance Distribution Prediction}
-\label{sec:ch02:distribution_prediction}
+So far, we have treated the prediction as a single number for each metric, such as the mean or median running time. If we also want to know how much the running time varies or how often very long runs occur, we can predict a conditional distribution $\rho(y \mid \modelInput)$~\citep{EggEtAl18a}.
 
 Consider running the same stochastic solver more than once on a given instance. Even with the same configuration, different random choices can lead to different running times. Let $\xi$ denote the random choices made during a run. Once we fix the solver $\algo$, configuration $\configuration$, and instance $\instance$, we can write the running time and the probability of finishing by time $u$ as
 \begin{equation*}
@@ -59,6 +52,10 @@ Traditional \glspl{epm} handle this stochasticity by either modelling an aggrega
 To capture the complete run-to-run variation of stochastic algorithms, \citet{EggEtAl18} introduced \emph{DistNet}, a neural network that predicts the parameters of a per-instance running time distribution (\emph{e.g.}, a log-normal distribution). DistNet is trained by minimising the \gls{nll} of individual run observations, which is more efficient and numerically stable than a two-stage approach that first fits distribution parameters per instance and then regresses on those parameters.
 
 To improve predictive quality in data-scarce regimes, \emph{BayesDistNet}~\citep{TueBur21} replaces the deterministic network with a \Gls{bnn}. During inference, BayesDistNet generates running-time samples by repeatedly evaluating the \gls{bnn} with different weight samples, subsequently fitting a parametric distribution post-hoc. While effective with few training runs, this sampling-based inference introduces substantial computational overhead. Furthermore, because \gls{bnn} predictions rely on stochastic weight samples, feature attribution becomes unstable and computationally prohibitive, making it ill-suited for explainability.
+
+\subsubsection{Applications and Instance Features}
+
+\glspl{epm} have been developed for a wide range of tasks, including automated algorithm selection~\citep{XuEtAl08, Kotthoff16}, algorithm configuration and parameter tuning~\citep{HutEtAl12, HutEtAl06}, data centre and cloud scheduling~\citep{LeeEtAl25, IslEtAl12, SaxEtAl23, PhaEtAl20}, compiler optimisation~\citep{YotEtAl03, AshEtAl19}, and database query optimisation~\citep{WuEtAl13}. \glspl{epm} require a set of features describing instances as an input to the model. For $\mathcal{NP}$-complete problems, high-level properties of instances are encoded to serve as an instance identifier, such as the SATzilla features for \gls{sat}~\citep{HutEtAl14,ShaHoo24} and causal-graph or planning-graph features for automated planning~\citep{FawEtAl14}.
 
 \subsection{Algorithm Selection}
 \label{sec:ch02:algorithm_selection}

@@ -13,7 +13,7 @@
 
 The preceding part examined how representations and surrogate accuracy affect prediction and decisions. This chapter begins the thesis's study of the insights that performance models can provide. It asks how instance features affect the variability and shape of algorithm performance, extending the analysis beyond a single expected running time.
 
-The \gls{epm} and distributional prediction foundations are introduced in~\cref{sec:ch02:empirical_performance_prediction,sec:ch02:distribution_prediction}. Randomised solvers can have substantially different running times across repeated runs on the same instance~\citep{HooStu04,EggEtAl18}. Distribution predictors such as DistNet capture this variation, but explanations based only on scalar predictions do not reveal which instance properties affect spread, skewness, or tail behaviour. The challenge addressed here is to make these distribution predictions interpretable through statistics that describe algorithm behaviour.
+The \gls{epm} and distributional prediction foundations are introduced in~\cref{sec:ch02:empirical_performance_prediction}. Randomised solvers can have substantially different running times across repeated runs on the same instance~\citep{HooStu04,EggEtAl18}. Distribution predictors such as DistNet capture this variation, but explanations based only on scalar predictions do not reveal which instance properties affect spread, skewness, or tail behaviour. The challenge addressed here is to make these distribution predictions interpretable through statistics that describe algorithm behaviour.
 
 In this chapter, we address this gap through three contributions:
 \begin{itemize}
@@ -27,7 +27,7 @@ The chapter first reviews \gls{epm}-based explainability, then introduces the st
 \section{Background and Related Work}
 \label{sec:ch09:bg}
 
-The \gls{epm} and distributional prediction foundations are given in \cref{sec:ch02:empirical_performance_prediction,sec:ch02:distribution_prediction}. This section reviews the explanation methods that motivate the contribution of this chapter.
+The \gls{epm} and distributional prediction foundations are given in \cref{sec:ch02:empirical_performance_prediction}. This section reviews the explanation methods that motivate the contribution of this chapter.
 
 \subsection{Explainability of Algorithms Using \glsentryshortpl{epm}}
 To gain insights into why an algorithm performs well or poorly on specific instances, researchers have leveraged \glspl{epm} for feature and parameter attribution. For example, \citet{HutEtAl13} used forward selection to identify key parameter-feature interactions, and \citet{HutEtAl14b} proposed functional \gls{anova} to quantify hyperparameter importance. More recently, model-agnostic explanation tools have been applied to \glspl{epm}, such as \glspl{pdp} and \gls{ice} curves to visualise feature effects~\citep{MooEtAl21}, and \gls{shap} interactions to analyse hyperparameter relationships~\citep{WevEtAl26}.
