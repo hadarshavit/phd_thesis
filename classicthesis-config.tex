@@ -1,0 +1,377 @@
+% ****************************************************************************************************
+% classicthesis-config.tex 
+% formerly known as loadpackages.sty, classicthesis-ldpkg.sty, and classicthesis-preamble.sty 
+% Use it at the beginning of your ClassicThesis.tex, or as a LaTeX Preamble 
+% in your ClassicThesis.{tex,lyx} with \input{classicthesis-config}
+% ****************************************************************************************************  
+% If you like the classicthesis, then I would appreciate a postcard. 
+% My address can be found in the file ClassicThesis.pdf. A collection 
+% of the postcards I received so far is available online at 
+% http://postcards.miede.de
+% ****************************************************************************************************
+
+
+% ****************************************************************************************************
+% 0. Set the encoding of your files. UTF-8 is the only sensible encoding nowadays. If you can't read
+% äöüßáéçèê∂åëæƒÏ€ then change the encoding setting in your editor, not the line below. If your editor
+% does not support utf8 use another editor!
+% ****************************************************************************************************
+\PassOptionsToPackage{utf8}{inputenc}
+	\usepackage{inputenc}
+\PassOptionsToPackage{dvipsnames}{xcolor}
+\usepackage{xcolor}
+
+% ****************************************************************************************************
+% 1. Configure classicthesis for your needs here, e.g., remove "drafting" below 
+% in order to deactivate the time-stamp on the pages
+% ****************************************************************************************************
+\PassOptionsToPackage{eulerchapternumbers,listings,%
+					 pdfspacing,%floatperchapter,%linedheaders,%
+					 beramono,eulermath,parts}{classicthesis}                                        
+% ********************************************************************
+% Available options for classicthesis.sty 
+% (see ClassicThesis.pdf for more information):
+% drafting
+% parts nochapters linedheaders
+% eulerchapternumbers beramono eulermath pdfspacing minionprospacing
+% tocaligned dottedtoc manychapters
+% listings floatperchapter subfig
+% ********************************************************************
+
+
+% ****************************************************************************************************
+% 2. Personal data and user ad-hoc commands
+% ****************************************************************************************************
+% Personal data follow the supplied editable cover, FrontBackmatter/Deckblatt.pdf.
+\newcommand{\myTitle}{Next Generation of Empirical Performance Prediction\xspace}
+\newcommand{\mySubtitle}{}
+\newcommand{\myDegree}{Doktor der Naturwissenschaften (Dr. rer. nat.)\xspace}
+\newcommand{\myName}{Hadar Shavit\xspace}
+\newcommand{\myProf}{Prof. dr. Holger H. Hoos\xspace}
+\newcommand{\myOtherProf}{Prof. dr. Joost-Pieter Katoen\xspace}
+\newcommand{\myThirdProf}{Prof. dr. Marius Lindauer\xspace}
+\newcommand{\mySupervisor}{Prof. dr. Holger H. Hoos\xspace}
+\newcommand{\myFaculty}{Fakultät für Informatik\xspace}
+\newcommand{\myDepartment}{Informatik\xspace}
+\newcommand{\myUni}{RWTH Aachen University\xspace}
+\newcommand{\myLocation}{Aachen\xspace}
+\newcommand{\myTime}{}
+\newcommand{\myVersion}{}
+
+% ********************************************************************
+% Setup, finetuning, and useful commands
+% ********************************************************************
+\newcounter{dummy} % necessary for correct hyperlinks (to index, bib, etc.)
+\newlength{\abcd} % for ab..z string length calculation
+\providecommand{\mLyX}{L\kern-.1667em\lower.25em\hbox{Y}\kern-.125emX\@}
+\newcommand{\ie}{i.\,e.}
+\newcommand{\Ie}{I.\,e.}
+\newcommand{\eg}{e.\,g.}
+\newcommand{\Eg}{E.\,g.} 
+\newcommand{\changed}[1]{#1} 
+\newcommand{\new}[1]{#1}
+\newcommand{\gb}{\textsf{GraphBench}\xspace}
+\newcommand{\solver}[1]{\textsf{#1}}
+\newcommand{\meanstd}[2]{\ensuremath{#1 \pm #2}}
+\newcommand{\dataset}[1]{\textsf{#1}}
+\newcommand{\tabledefaults}{\small\centering}
+% ****************************************************************************************************
+
+
+% ****************************************************************************************************
+% 3. Loading some handy packages
+% ****************************************************************************************************
+% ******************************************************************** 
+% Packages with options that might require adjustments
+% ******************************************************************** 
+%\PassOptionsToPackage{ngerman,american}{babel}   % change this to your language(s)
+% Spanish languages need extra options in order to work with this template
+%\PassOptionsToPackage{spanish,es-lcroman}{babel}
+	\usepackage{babel}
+
+\usepackage{csquotes}
+\PassOptionsToPackage{%
+    backend=biber,%
+    style=apa,%
+    natbib=true,%
+    sorting=nyt%
+}{biblatex}
+    \usepackage{biblatex}
+
+\PassOptionsToPackage{fleqn}{amsmath}       % math environments and more by the AMS 
+    \usepackage{amsmath}
+\usepackage{mathtools} % provides \coloneqq used by GraphBench
+\usepackage{adjustbox} % provides \maxsizebox used by imported tables
+\usepackage{amssymb}
+\usepackage{mathrsfs}
+\input{notation}
+\providecommand{\R}{\mathbb{R}}
+\providecommand{\X}{\mathcal{X}}
+\providecommand{\Y}{\mathcal{Y}}
+\providecommand{\D}{\mathcal{D}}
+\providecommand{\T}{\mathcal{T}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\usepackage{dsfont}
+\usepackage{amsthm}
+\newtheorem{theorem}{Theorem}[chapter]
+\providecommand{\sR}{\mathbb{R}}
+\providecommand{\train}{\mathcal{D}_{\text{train}}}
+\providecommand{\test}{\mathcal{D}_{\text{test}}}
+
+% ******************************************************************** 
+% General useful packages
+% ******************************************************************** 
+\PassOptionsToPackage{T1}{fontenc} % T2A for cyrillics
+    \usepackage{fontenc}     
+\usepackage{textcomp} % fix warning with missing font shapes
+\usepackage{scrhack} % fix warnings when using KOMA with listings package          
+\usepackage{xspace} % to get the spacing after macros right  
+\usepackage{mparhack} % get marginpar right
+\usepackage[pass]{geometry} % to allow changing page geometry for specific pages (like Dedication)
+%\usepackage[latest]{latexrelease} % will be used once available in more distributions (ISSUE #107)
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows,arrows.meta,positioning,fit,backgrounds,decorations.pathmorphing}
+% Paul Tol's Muted palette. Use full colours for outlines and arrows,
+% and white-mixed tints (e.g. tolIndigo!15) for diagram backgrounds.
+\definecolor{tolRose}{HTML}{CC6677}
+\definecolor{tolIndigo}{HTML}{332288}
+\definecolor{tolSand}{HTML}{DDCC77}
+\definecolor{tolGreen}{HTML}{117733}
+\definecolor{tolCyan}{HTML}{88CCEE}
+\definecolor{tolWine}{HTML}{882255}
+\definecolor{tolTeal}{HTML}{44AA99}
+\definecolor{tolOlive}{HTML}{999933}
+\definecolor{tolPurple}{HTML}{AA4499}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{placeins}
+% ****************************************************************************************************
+
+
+% ****************************************************************************************************
+% 4. Setup floats: tables, (sub)figures, and captions
+% ****************************************************************************************************
+\usepackage{tabularx} % better tables
+\usepackage{ragged2e}
+\usepackage{xurl} % permit URL breaks inside long bibliography links
+\usepackage{multirow}
+    \setlength{\extrarowheight}{3pt} % increase table row height
+\newcommand{\tableheadline}[1]{\multicolumn{1}{c}{\spacedlowsmallcaps{#1}}}
+\newcommand{\myfloatalign}{\centering} % to be used with each float for alignment
+\usepackage{caption}
+% Thanks to cgnieder and Claus Lahiri
+% http://tex.stackexchange.com/questions/69349/spacedlowsmallcaps-in-caption-label
+% [REMOVED DUE TO OTHER PROBLEMS, SEE ISSUE #82]    
+%\DeclareCaptionLabelFormat{smallcaps}{\bothIfFirst{#1}{~}\MakeTextLowercase{\textsc{#2}}}
+%\captionsetup{font=small,labelformat=smallcaps} % format=hang,
+\captionsetup{font=small} % format=hang,
+\usepackage{subcaption}  
+\usepackage{wrapfig}
+% ****************************************************************************************************
+
+
+% ****************************************************************************************************
+% 5. Setup code listings
+% ****************************************************************************************************
+\usepackage{listings}
+% Load the two used languages before the large bibliography consumes TeX memory.
+\lstloadlanguages{Python,Pascal}
+%\lstset{emph={trueIndex,root},emphstyle=\color{BlueViolet}}%\underbar} % for special keywords
+\lstset{language=[LaTeX]Tex,%C++,
+    morekeywords={PassOptionsToPackage,selectlanguage},
+    keywordstyle=\color{RoyalBlue},%\bfseries,
+    basicstyle=\small\ttfamily,
+    %identifierstyle=\color{NavyBlue},
+    commentstyle=\color{Green}\ttfamily,
+    stringstyle=\rmfamily,
+    numbers=none,%left,%
+    numberstyle=\scriptsize,%\tiny
+    stepnumber=5,
+    numbersep=8pt,
+    showstringspaces=false,
+    breaklines=true,
+    %frameround=ftff,
+    %frame=single,
+    belowcaptionskip=.75\baselineskip
+    %frame=L
+} 
+\lstdefinestyle{asfpython}{
+    language=Python,
+    basicstyle=\small\ttfamily,
+    keywordstyle=\color{RoyalBlue},
+    commentstyle=\color{Green}\ttfamily,
+    stringstyle=\color{black},
+    showstringspaces=false,
+    breaklines=true
+}
+% ****************************************************************************************************             
+
+
+% ****************************************************************************************************
+% 6. PDFLaTeX, hyperreferences and citation backreferences
+% ****************************************************************************************************
+% ********************************************************************
+% Using PDFLaTeX
+% ********************************************************************
+\PassOptionsToPackage{pdftex,hyperfootnotes=false,pdfpagelabels}{hyperref}
+    \usepackage{hyperref}  % backref linktocpage pagebackref
+    \usepackage{bookmark} % handles KOMA heading levels without bookmark gaps
+\usepackage[acronym,nomain,nonumberlist,nopostdot]{glossaries}
+\makenoidxglossaries
+\input{acronyms}
+\pdfstringdefDisableCommands{%
+  \let\gls\glsentryshort \let\Gls\glsentryshort
+  \let\glspl\glsentryshortpl \let\Glspl\glsentryshortpl
+}
+    % Supply the English language hook without loading a second Babel dialect.
+    \providecommand*{\extrasenglish}{}
+    \usepackage[english,capitalise,nameinlink]{cleveref}
+    % cleveref recognises "english", but Babel's main language is "american".
+    % Restore English reference names when leaving the German abstract.
+    \AtBeginDocument{\addto\extrasamerican{\extrasenglish}}
+\pdfcompresslevel=9
+\pdfadjustspacing=1 
+\PassOptionsToPackage{pdftex}{graphicx}
+    \usepackage{graphicx} 
+\usepackage{pdfpages} % insert the supplied PDF cover without thesis margins
+ 
+
+% ********************************************************************
+% Hyperreferences
+% ********************************************************************
+\hypersetup{%
+    %draft, % = no hyperlinking at all (useful in b/w printouts)
+    colorlinks=true, linktocpage=true, pdfstartpage=3, pdfstartview=FitV,%
+    % uncomment the following line if you want to have black links (e.g., for printing)
+    %colorlinks=false, linktocpage=false, pdfstartpage=3, pdfstartview=FitV, pdfborder={0 0 0},%
+    breaklinks=true, pdfpagemode=UseNone, pageanchor=true, pdfpagemode=UseOutlines,%
+    plainpages=false, bookmarksnumbered, bookmarksopen=true, bookmarksopenlevel=1,%
+    hypertexnames=true, pdfhighlight=/O,%nesting=true,%frenchlinks,%
+    %urlcolor=webbrown, linkcolor=RoyalBlue, citecolor=webgreen, %pagecolor=RoyalBlue,%
+    urlcolor=black, linkcolor=black, citecolor=black, %pagecolor=black,%
+    pdftitle={\myTitle},%
+    pdfauthor={\myName},%
+    pdfsubject={Doctoral dissertation, Faculty of Computer Science, RWTH Aachen University},%
+    pdfkeywords={empirical performance prediction, algorithm selection, Bayesian optimisation, instance representations, runtime distributions},%
+    pdfcreator={pdfLaTeX},%
+    pdfproducer={LaTeX with hyperref and classicthesis}%
+}   
+
+% ********************************************************************
+% Setup autoreferences
+% ********************************************************************
+% There are some issues regarding autorefnames
+% http://www.ureader.de/msg/136221647.aspx
+% http://www.tex.ac.uk/cgi-bin/texfaq2html?label=latexwords
+% you have to redefine the makros for the 
+% language you use, e.g., american, ngerman
+% (as chosen when loading babel/AtBeginDocument)
+% ********************************************************************
+\makeatletter
+\@ifpackageloaded{babel}%
+    {%
+       \addto\extrasamerican{%
+			\renewcommand*{\figureautorefname}{Figure}%
+			\renewcommand*{\tableautorefname}{Table}%
+			\renewcommand*{\partautorefname}{Part}%
+			\renewcommand*{\chapterautorefname}{Chapter}%
+			\renewcommand*{\sectionautorefname}{Section}%
+			\renewcommand*{\subsectionautorefname}{Section}%
+			\renewcommand*{\subsubsectionautorefname}{Section}%     
+                }%
+       \addto\extrasngerman{% 
+			\renewcommand*{\paragraphautorefname}{Absatz}%
+			\renewcommand*{\subparagraphautorefname}{Unterabsatz}%
+			\renewcommand*{\footnoteautorefname}{Fu\"snote}%
+			\renewcommand*{\FancyVerbLineautorefname}{Zeile}%
+			\renewcommand*{\theoremautorefname}{Theorem}%
+			\renewcommand*{\appendixautorefname}{Anhang}%
+			\renewcommand*{\equationautorefname}{Gleichung}%        
+			\renewcommand*{\itemautorefname}{Punkt}%
+                }%  
+            % Fix to getting autorefs for subfigures right (thanks to Belinda Vogt for changing the definition)
+            \providecommand{\subfigureautorefname}{\figureautorefname}%             
+    }{\relax}
+\makeatother
+
+
+% ****************************************************************************************************
+% 7. Last calls before the bar closes
+% ****************************************************************************************************
+% ********************************************************************
+% Development Stuff
+% ********************************************************************
+\listfiles
+%\PassOptionsToPackage{l2tabu,orthodox,abort}{nag}
+%   \usepackage{nag}
+%\PassOptionsToPackage{warning, all}{onlyamsmath}
+%   \usepackage{onlyamsmath}
+
+% ********************************************************************
+% Last, but not least...
+% ********************************************************************
+\usepackage{classicthesis} 
+% Number figures and tables within each chapter (e.g. Figure 1.5).
+% Apply after classicthesis, which otherwise makes these counters continuous.
+\counterwithin{figure}{chapter}
+\counterwithin{table}{chapter}
+% ****************************************************************************************************
+
+
+% ****************************************************************************************************
+% 8. Further adjustments (experimental)
+% ****************************************************************************************************
+% ********************************************************************
+% Changing the text area
+% ********************************************************************
+% Match the 30 mm side margins in Müller's thesis.
+\setlength{\textwidth}{\dimexpr\paperwidth-60mm\relax}
+\setlength{\oddsidemargin}{\dimexpr30mm-1in\relax}
+\setlength{\evensidemargin}{\oddsidemargin}
+\setlength{\marginparwidth}{27.5mm}
+\setlength{\marginparsep}{2.5mm}
+
+% ********************************************************************
+% Using different fonts
+% ********************************************************************
+%\usepackage[oldstylenums]{kpfonts} % oldstyle notextcomp
+%\usepackage[osf]{libertine}
+%\usepackage[light,condensed,math]{iwona}
+%\renewcommand{\sfdefault}{iwona}
+%\usepackage{lmodern} % <-- no osf support :-(
+%\usepackage{cfr-lm} % 
+%\usepackage[urw-garamond]{mathdesign} <-- no osf support :-(
+%\usepackage[default,osfigures]{opensans} % scale=0.95 
+%\usepackage[sfdefault]{FiraSans}
+% ****************************************************************************************************
+
+% Keep running marks inside the text block.
+\AtBeginDocument{%
+  \setlength{\emergencystretch}{3em}%
+  \KOMAoptions{headheight=32pt}%
+  \lehead{\llap{\small\thepage\kern2em}%
+    \parbox[b]{\textwidth}{\small\raggedright\headmark}}%
+  \rohead{\parbox[b]{\textwidth}{\small\raggedleft\headmark}%
+    \rlap{\small\kern2em\thepage}}%
+}
+\AtBeginBibliography{\RaggedRight}
+\captionsetup{justification=RaggedRight}
+\DeclareTOCStyleEntries[raggedentrytext=true]{tocline}%
+  {part,chapter,section,subsection,subsubsection,figure,table,lstlisting}
+
+% Listings installs its own TOC style at begin-document; restore the label width afterwards.
+\newcommand{\thesisheadergeometry}{%
+  \addtolength{\topmargin}{\headheight}%
+  \setlength{\headheight}{32pt}%
+  \addtolength{\topmargin}{-\headheight}%
+}
+% The dedication restores the geometry saved before the header adjustment.
+\AddToHook{cmd/restoregeometry/after}{\thesisheadergeometry}
+\AddToHook{begindocument/end}{%
+  % Increase header clearance without moving the body text down the page.
+  \thesisheadergeometry
+  \DeclareTOCStyleEntry[level=1,indent=0pt,numwidth=\figurelabelwidth,
+    entryformat=\normalfont,entrynumberformat=\cttoclisting,
+    raggedentrytext=true,pagenumberformat=\normalfont]{tocline}{lstlisting}%
+}

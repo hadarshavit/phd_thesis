@@ -1,0 +1,179 @@
+% **************************************************************************************************************
+% A Classic Thesis Style
+% An Homage to The Elements of Typographic Style
+%
+% Copyright (C) 2015 André Miede http://www.miede.de
+%
+% If you like the style then I would appreciate a postcard. My address 
+% can be found in the file ClassicThesis.pdf. A collection of the 
+% postcards I received so far is available online at 
+% http://postcards.miede.de
+%
+% License:
+% This program is free software; you can redistribute it and/or modify
+% it under the terms of the GNU General Public License as published by
+% the Free Software Foundation; either version 2 of the License, or
+% (at your option) any later version.
+%
+% This program is distributed in the hope that it will be useful,
+% but WITHOUT ANY WARRANTY; without even the implied warranty of
+% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+% GNU General Public License for more details.
+%
+% You should have received a copy of the GNU General Public License
+% along with this program; see the file COPYING.  If not, write to
+% the Free Software Foundation, Inc., 59 Temple Place - Suite 330,
+% Boston, MA 02111-1307, USA.
+%
+% **************************************************************************************************************
+\pdfminorversion=7 % accept the supplied PDF 1.7 cover and figures
+\RequirePackage{fix-cm} % fix some latex issues see: http://texdoc.net/texmf-dist/doc/latex/base/fixltx2e.pdf
+\documentclass[ twoside,openright,titlepage,numbers=noenddot,headinclude,%1headlines,% letterpaper a4paper
+                footinclude=true,cleardoublepage=empty,abstract=false,
+                BCOR=5mm,paper=a4,fontsize=11pt,%11pt,a4paper,%
+                ngerman,american,%
+                ]{scrreprt}
+
+%********************************************************************
+% Note: Make all your adjustments in here
+%*******************************************************
+\input{classicthesis-config}
+\input{macros}
+
+%********************************************************************
+% Bibliographies
+%*******************************************************
+\addbibresource{Bibliography.bib}
+
+\usetikzlibrary{shapes.geometric}
+\usetikzlibrary{positioning}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, calc}
+\lstdefinestyle{asfpython}{%
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  columns=fullflexible,
+  keepspaces=true,
+  upquote=true,
+  breaklines=true,
+  breakatwhitespace=true,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\scriptsize\color{gray},
+  numbersep=6pt,
+  frame=single,
+  framerule=0.3pt,
+  rulecolor=\color{black!20},
+  backgroundcolor=\color{black!2},
+  keywordstyle=\bfseries\color{blue!60!black},
+  commentstyle=\itshape\color{green!45!black},
+  stringstyle=\color{orange!60!black},
+}
+\lstset{style=asfpython}
+%********************************************************************
+% Hyphenation
+%*******************************************************
+%\hyphenation{put special hyphenation here}
+
+% ********************************************************************
+% GO!GO!GO! MOVE IT!
+%*******************************************************
+\begin{document}
+\frenchspacing
+\raggedbottom
+%\renewcommand*{\bibname}{new name}
+%\setbibpreamble{}
+\pagenumbering{roman}
+\pagestyle{plain}
+
+
+%********************************************************************
+% Frontmatter
+%*******************************************************
+\include{FrontBackmatter/Titlepage}
+% \include{FrontBackmatter/Titleback}
+\include{FrontBackmatter/Dedication}
+
+%\cleardoublepage\include{FrontBackmatter/Foreword}
+\cleardoublepage\include{FrontBackmatter/Abstract}
+\cleardoublepage\include{FrontBackmatter/Publications}
+\cleardoublepage\include{FrontBackmatter/Acknowledgments}
+\pagestyle{scrheadings}
+\cleardoublepage\include{FrontBackmatter/Contents}
+%********************************************************************
+% Mainmatter
+%*******************************************************
+\cleardoublepage\pagenumbering{arabic}
+%\setcounter{page}{90}
+% use \cleardoublepage here to avoid problems with pdfbookmark
+\cleardoublepage
+\part{Empirical Performance Prediction: Motivation and Background}
+
+\include{Chapters/Chapter01_intro}
+
+\cleardoublepage
+
+\part{Better Features for Empirical Performance Prediction}
+
+% \noindent
+% This part begins with the objects on which empirical performance models operate: the representations of instances, data sets, and search spaces.
+% The chapters show that predictive performance is constrained not only by the learning algorithm, but also by whether the relevant information is available in a form that can be computed, compared, and used reliably.
+% The part starts with modernising hand-crafted \gls{sat} features, then studies dimensionality reduction as a task-dependent representation problem.
+
+\include{Chapters/Chapter04_rev_satzilla}
+\include{Chapters/Chapter05_dim_red}
+
+
+\part{Better Models for Empirical Performance Prediction}
+
+% \noindent
+% Once useful representations are available, the next question is how to build models that make better decisions from them.
+% This part studies adaptive surrogate selection during optimisation, learning directly from graph-structured instances, and where surrogate accuracy matters in Bayesian optimisation.
+% Together, these chapters move from improving the inputs to improving the predictive mechanisms themselves.
+
+\include{Chapters/Chapter06_dymbo}
+\include{Chapters/Chapter07_graphbench}
+
+
+\include{Chapters/Chapter08_noisy_oracle}
+
+\part{Better Insights and Adaptivity of Empirical Performance Prediction}
+
+\noindent
+The final technical part asks how empirical performance prediction can be made more interpretable, reusable, and broadly applicable.
+Accurate predictions are valuable, but they are more useful when they explain which instance properties matter, expose uncertainty in algorithm behaviour, and can be deployed through common software interfaces.
+The chapters in this part therefore study distribution-level explanations of randomised algorithm performance and a general-purpose library for algorithm selection workflows.
+
+\include{Chapters/Chapter09_dis_explain}
+\include{Chapters/Chapter10_asf}
+
+
+\part{Conclusions and Future Directions}
+
+\noindent
+The final part synthesises the dissertation's contributions across representations, models, explanations, and software infrastructure.
+It draws out the common design principles that emerge from the technical chapters and discusses open directions for empirical performance prediction as a practical tool for adaptive \gls{ai}.
+
+\include{Chapters/Chapter12_conclusions}
+
+% ********************************************************************
+% Backmatter
+%*******************************************************
+\appendix
+%\renewcommand{\thechapter}{\alph{chapter}}
+\cleardoublepage
+\part{Appendix}
+
+\noindent
+The appendix collects supporting material that is useful for completeness but would interrupt the main argument of the dissertation.
+
+\include{Chapters/Chapter0A}
+%********************************************************************
+% Other Stuff in the Back
+%*******************************************************
+\cleardoublepage\include{FrontBackmatter/Bibliography}
+
+% ********************************************************************
+% Game Over: Restore, Restart, or Quit?
+%*******************************************************
+\end{document}
+% ********************************************************************
