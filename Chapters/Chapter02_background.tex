@@ -5,8 +5,7 @@ In the introduction, we discussed what empirical performance prediction means an
 
 \subsection{Empirical Performance Prediction}
 \label{sec:ch02:empirical_performance_prediction}
-
-First, we need to specify whose performance we wish to predict and on which problem. Let $\algo$ be a parameterised algorithm from a set of algorithms $\algorithmSpace$. A configuration $\configuration\in\configurationSpace$ assigns values to the parameters of $\algo$. For an instance $\instance\in\instanceSpace$, we write its features as $\instanceFeatures = [\instanceFeature_1, \ldots, \instanceFeature_{d_z}]^{\top} \in \mathbb{R}^{d_z}$. These features describe the instance to the model.
+We begin by specifying which performance we predict and on which problem. Let $\algo$ be a parametrised algorithm from a set of algorithms $\algorithmSpace$. A configuration $\configuration\in\configurationSpace$ assigns values to the parameters of $\algo$. For an instance $\instance\in\instanceSpace$, we write its features as $\instanceFeatures = [\instanceFeature_1, \ldots, \instanceFeature_{d_z}]^{\top} \in \mathbb{R}^{d_z}$. Examples include SATzilla features for \gls{sat}~\citep{HutEtAl14,ShaHoo24} and causal-graph or planning-graph features for automated planning~\citep{FawEtAl14}.
 
 We denote the performance of $\algo$ with configuration $\configuration$ on $\instance$ by $\performanceVector \in \mathbb R^{d_p}$, where $d_p \in \mathbb N$ is the number of metrics we measure. For example, if we care only about the running time of a \gls{sat} solver, this vector has one element. If we care about both the accuracy and the inference speed of a neural network, it has two. In the latter case, a configuration that improves one metric may come at the cost of the other.
 
@@ -22,13 +21,9 @@ As discussed in the introduction, the input $\modelInput$ depends on which quant
   \item \textbf{Per-configuration-and-instance.} When both vary, we give the model both inputs, $\modelInput = (\configuration, \instanceFeatures)$. This is useful, for example, when configuring an algorithm for a set of instances with different properties~\citep{HutEtAl14,EggEtAl18}.
 \end{itemize}
 
-In practice, collecting performance data introduces several difficulties. First, we may evaluate several configurations on the same instance or run one configuration across several instances. Observations that share an instance or a configuration may be related, so treating all observations as independent can be misleading. Second, running times can vary by orders of magnitude and can have a long right tail. If we stop a run at a time limit, we only know that its running time exceeds that limit.
+In practice, collecting performance data introduces several difficulties. First, we may evaluate several configurations on the same instance or run one configuration across several instances. Observations that share an instance or a configuration may be related, so treating all observations as independent can be misleading. Second, running times can vary by orders of magnitude and can have a long right tail. Expensive runs can limit the number of observations available for training. The scale of the target can also vary across scenarios, which affects whether a transformation such as taking the logarithm is useful.
 
-Finally, when an algorithm uses randomness, repeated runs with the same inputs can give different outcomes. We may have only a few observations from which to learn, particularly when each run is expensive. The scale of the target can also vary across scenarios, which affects whether a transformation such as taking the logarithm is useful.
-
-So far, we have treated the prediction as a single number for each metric, such as the mean or median running time. If we also want to know how much the running time varies or how often very long runs occur, we can predict a conditional distribution $\rho(y \mid \modelInput)$~\citep{EggEtAl18a}.
-
-Consider running the same stochastic solver more than once on a given instance. Even with the same configuration, different random choices can lead to different running times. Let $\xi$ denote the random choices made during a run. Once we fix the solver $\algo$, configuration $\configuration$, and instance $\instance$, we can write the running time and the probability of finishing by time $u$ as
+An \gls{epm} can predict a running time distribution to capture variation that a single statistic, such as the mean or median, leaves out~\citep{EggEtAl18a}. Repeated runs of a stochastic solver on the same instance and configuration can yield different running times. Let $\xi$ denote the random choices made during a run. Once we fix the solver $\algo$, configuration $\configuration$, and instance $\instance$, we can write the running time and the probability of finishing by time $u$ as
 \begin{equation*}
     T_{\algo,\configuration,\instance}
     = \tau(\algo,\configuration,\instance,\xi),
@@ -39,7 +34,7 @@ Consider running the same stochastic solver more than once on a given instance. 
 \end{equation*}
 Here, $\tau$ measures the elapsed time until the solver reaches its termination criterion. If the solver never reaches it, we can assign that run infinite running time. The cumulative distribution function $F$ then tells us the probability that the solver finishes within $u$ units of time. A distributional \gls{epm} estimates this distribution from instance features and, when the configuration varies, from the configuration as well~\citep{EggEtAl18}.
 
-As previously mentioned, we often stop a solver after a time limit $\runtimeCutoff$. In that case, we record both the time spent on the run and whether the solver finished. We write these observations as
+When we stop a solver at a time limit $\runtimeCutoff$, we record both the time spent on the run and whether the solver finished. We write these observations as
 \begin{equation*}
     \widetilde T = \min\{T_{\algo,\configuration,\instance},\runtimeCutoff\},
     \qquad
@@ -47,26 +42,34 @@ As previously mentioned, we often stop a solver after a time limit $\runtimeCuto
 \end{equation*}
 When $\delta=0$, we only know that the running time exceeds $\runtimeCutoff$. We refer to such an observation as \emph{right-censored}.
 
-Traditional \glspl{epm} handle this stochasticity by either modelling an aggregate statistic calculated from repeated runs (\emph{e.g.}, the empirical mean or median) or training directly on noisy, single-run observations. In both cases, the \gls{epm} outputs a single scalar value, discarding all information about the variance and shape of the underlying distribution.
-
-To capture the complete run-to-run variation of stochastic algorithms, \citet{EggEtAl18} introduced \emph{DistNet}, a neural network that predicts the parameters of a per-instance running time distribution (\emph{e.g.}, a log-normal distribution). DistNet is trained by minimising the \gls{nll} of individual run observations, which is more efficient and numerically stable than a two-stage approach that first fits distribution parameters per instance and then regresses on those parameters.
-
-To improve predictive quality in data-scarce regimes, \emph{BayesDistNet}~\citep{TueBur21} replaces the deterministic network with a \Gls{bnn}. During inference, BayesDistNet generates running-time samples by repeatedly evaluating the \gls{bnn} with different weight samples, subsequently fitting a parametric distribution post-hoc. While effective with few training runs, this sampling-based inference introduces substantial computational overhead. Furthermore, because \gls{bnn} predictions rely on stochastic weight samples, feature attribution becomes unstable and computationally prohibitive, making it ill-suited for explainability.
-
-\subsubsection{Applications and Instance Features}
-
-\glspl{epm} have been developed for a wide range of tasks, including automated algorithm selection~\citep{XuEtAl08, Kotthoff16}, algorithm configuration and parameter tuning~\citep{HutEtAl12, HutEtAl06}, data centre and cloud scheduling~\citep{LeeEtAl25, IslEtAl12, SaxEtAl23, PhaEtAl20}, compiler optimisation~\citep{YotEtAl03, AshEtAl19}, and database query optimisation~\citep{WuEtAl13}. \glspl{epm} require a set of features describing instances as an input to the model. For $\mathcal{NP}$-complete problems, high-level properties of instances are encoded to serve as an instance identifier, such as the SATzilla features for \gls{sat}~\citep{HutEtAl14,ShaHoo24} and causal-graph or planning-graph features for automated planning~\citep{FawEtAl14}.
-
 \subsection{Algorithm Selection}
 \label{sec:ch02:algorithm_selection}
 
 We introduce the algorithm selection problem and its components, including a formal definition, common baselines and use cases. We also relate it to multi-class classification and empirical performance prediction.
 
 \subsubsection{Formal Definition}
-Given a set of problem instances $\instanceSpace$ (which can be, for example, datasets), instance features $\featureSpace$, a set of algorithms $\algorithmSpace$ and a performance metric $p:\algorithmSpace \times \instanceSpace \rightarrow \mathbb{R}$ (for example, predictive accuracy or running time), the algorithm selection problem~\citep{Rice76} seeks to find a selector $S:\featureSpace\rightarrow\algorithmSpace$ such that the performance of $S$ on the instances $\instanceSpace$ is optimal according to $p$~\citep{KerEtAl19}.
+Let $\instanceSpace$ be the instance space, $\algorithmSpace$ a finite algorithm portfolio, and $z:\instanceSpace\to\featureSpace$ the instance feature map, with $z(\instance)=\instanceFeatures$. A performance metric $\performance:\algorithmSpace\times\instanceSpace\to\mathbb R$ assigns a value to each algorithm--instance pair. We assume lower values are better. For a finite evaluation set $J\subseteq\instanceSpace$ of $n$ instances, algorithm selection~\citep{Rice76,KerEtAl19} seeks a selector $S:\featureSpace\to\algorithmSpace$ with low mean performance metric
+\begin{equation}
+    \performance(S,J)=\frac{1}{n}\sum_{\instance\in J}
+    \performance(S(z(\instance)),\instance).
+\end{equation}
 
-Extensions include the use of \textit{algorithm features}, which are combined with the instance features to predict the best algorithm for each problem instance. For simplicity, for the remainder of the section, we assume that the goal is to minimise $p$.
-In algorithm selection, the ideal goal is to reach the performance of the \gls{vbs} (\emph{i.e.}, perfect selector). Furthermore, the selection must be better than the \gls{sbs} in order to make the use of algorithm selection worthwhile.
+When algorithm features are available, let $w:\algorithmSpace\to\mathcal W$ map each algorithm to its descriptors. A predictor $\widehat m:\featureSpace\times\mathcal W\to\mathbb R$ can score the candidates using both sets of features, giving the selector
+\begin{equation}
+    S(z(\instance))\in\argmin_{\algo\in\algorithmSpace}
+    \widehat m(z(\instance),w(\algo)).
+\end{equation}
+
+The \gls{sbs} chooses one algorithm for the entire evaluation set, whereas the \gls{vbs} chooses the best algorithm separately for each instance. Their metric values are
+\begin{align}
+    \performance_{\mathrm{SBS}}(J) &=
+    \min_{\algo\in\algorithmSpace}\frac{1}{n}
+    \sum_{\instance\inJ}\performance(\algo,\instance),\\
+    \performance_{\mathrm{VBS}}(J) &=
+    \frac{1}{n}\sum_{\instance\inJ}
+    \min_{\algo\in\algorithmSpace}\performance(\algo,\instance).
+\end{align}
+The \gls{vbs} gives a lower bound for selectors over the same portfolio when measuring only the chosen algorithm's performance. The \gls{sbs} is the baseline a selector aims to improve upon.
 
 \subsubsection{Algorithm Selection Pipelines}
 \begin{figure}[tbp]
@@ -188,10 +191,6 @@ In that case, selecting the second-best algorithm is a reasonable error.
 A plain multi-class classifier, however, treats this outcome as equally wrong as choosing an algorithm that performs very poorly on the instance.
 As we show in our ASlib experiments (\cref{sec:ch10:aslib_appendix}), multi-class classifiers can indeed perform far below the other methods in practice.
 
-\subsubsection{Performance Prediction versus Ranking}
-
-To model performance, one should account for the distribution of the performance, which can require preprocessing of the labels, such as log-transformation~\citep{HutEtAl14}. However, \gls{epm}-based algorithm selection is often not the practically best approach, essentially because accurately predicting exact performance values is generally a harder task than determining the relative ranking of algorithms.
-
 \subsection{Bayesian Optimisation}
 \label{sec:ch02:bayesian_optimisation}
 
@@ -200,15 +199,15 @@ In the introduction, we saw that tuning a learning algorithm can improve its per
 \subsubsection{Hyperparameter Optimisation}
 \label{sec:ch02:hpo}
 
-The goal of \new{\gls{hpo}} is to find the settings of a learning algorithm that give the lowest validation loss~\citep{BisEtAl23}. To define this task, let $\algo$ be the learning algorithm and $\configurationSpace$ its hyperparameter configuration space. We fix the training data $\mathcal D_{\mathrm{train}}$ and the validation data $\mathcal D_{\mathrm{validate}}$. For a configuration $\configuration\in\configurationSpace$, we denote the algorithm with those settings by $\algo_{\configuration}$. The objective and its minimiser are given by
+The goal of \new{\gls{hpo}} is to find the settings of a learning algorithm that give the lowest validation loss~\citep{BisEtAl23}. To define this task, let $\algo$ be the learning algorithm and $\configurationSpace$ its hyperparameter configuration space. We fix the training data $\mathcal D_{\mathrm{train}}$ and the validation data $\mathcal D_{\mathrm{validate}}$. For a configuration $\configuration\in\configurationSpace$, we denote the algorithm with those settings by $\algo_{\configuration}$. The configuration cost and its minimiser are given by
 \begin{equation}
 \label{eq:ch02:def-hpo}
-    f(\configuration) =
+    c(\configuration) =
     \mathcal L(\algo_{\configuration},\mathcal D_{\mathrm{train}},
     \mathcal D_{\mathrm{validate}}),
     \qquad
     \configuration^* \in \argmin_{\configuration\in\configurationSpace}
-    f(\configuration).
+    c(\configuration).
 \end{equation}
 Here, $\mathcal L$ is the loss we obtain by training on $\mathcal D_{\mathrm{train}}$ and evaluating the fitted model on $\mathcal D_{\mathrm{validate}}$. If we use cross-validation, we average the loss over multiple training and validation splits. If training uses randomness, different runs with the same configuration can produce different losses. In this case, we can optimise the expected validation loss.
 
@@ -220,7 +219,7 @@ For each configuration we try, we usually have to train and validate a model. Th
 \label{sec:ch02:bac_bo}
 
 \Gls{bo}~\citep{Mockus12b,Garnett23,Frazier18b,Kushner62,Kushner64b} is a family of surrogate-based algorithms for efficient global optimisation of black-box problems.
-As in \gls{hpo}, we want to minimise an objective $f:\configurationSpace\rightarrow\mathbb R$ over $\configurationSpace$. We can evaluate $f$ at configurations of our choice. The optimiser has access to these evaluations and works without an analytical expression or derivatives of $f$. With a budget of $B_{\mathrm{eval}}$ evaluations, it can try $n_{\mathrm{eval}}\leq B_{\mathrm{eval}}$ configurations and use earlier observations to choose later ones. When the evaluations are noiseless, we call the best configuration observed so far the \emph{incumbent} and write it as
+In the following description of \gls{bo}, we write the black-box objective as $f:\configurationSpace\rightarrow\mathbb R$ and minimise it over $\configurationSpace$. For the \gls{hpo} problem above, $f=c$. We can evaluate $f$ at configurations of our choice. The optimiser has access to these evaluations and works without an analytical expression or derivatives of $f$. With a budget of $B_{\mathrm{eval}}$ evaluations, it can try $n_{\mathrm{eval}}\leq B_{\mathrm{eval}}$ configurations and use earlier observations to choose later ones. When the evaluations are noiseless, we call the best configuration observed so far the \emph{incumbent} and write it as
 \begin{equation*}
     \configuration^{\mathrm{inc}} \in
     \argmin_{\configuration\in
