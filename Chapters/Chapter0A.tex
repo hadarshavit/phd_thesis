@@ -1,46 +1,45 @@
+\chapter{Experiments from the Introduction}
+\label{ch:app:intro_experiments}
 
+\section{Algorithm Selection on SAT Competition Instances}
+\label{sec:app:intro_as}
 
-\chapter{Appendix Test}
-Lorem ipsum at nusquam appellantur his, ut eos erant homero
-concludaturque. Albucius appellantur deterruisset id eam, vivendum
-partiendo dissentiet ei ius. Vis melius facilisis ea, sea id convenire
-referrentur, takimata adolescens ex duo. Ei harum argumentum per. Eam
-vidit exerci appetere ad, ut vel zzril intellegam interpretaris.
-\graffito{More dummy text.}
+We used the \href{https://satcompetition.github.io/2026/downloads/scores.csv}{instance-level results of the 2026 SAT Competition}.
+The analysed portfolio consists of 33 solver entries with a recorded run on each of the same 400 instances.
+For each solver--instance pair, we used the recorded runtime for a SAT or UNSAT result (including the corresponding verified statuses) returned within the 5,000-second cutoff.
+Every other outcome incurred a penalty of 50,000 seconds.
+We computed PAR10 from the runtimes and statuses in the CSV.
 
-\section{Appendix Section Test}
-Test: \cref{tab:ch0A:moreexample} (This reference should have a
-lowercase, small caps \spacedlowsmallcaps{A} if the option
-\texttt{floatperchapter} is activated, just as in the table itself
- $\rightarrow$ however, this does not work at the moment.)
+The single best solver minimises mean penalised runtime over the 400 instances.
+The virtual best solver is an oracle that takes the minimum penalised runtime across all 33 solvers separately on each instance and then averages these minima over the same 400 instances.
+This comparison measures the potential benefit of per-instance selection within the portfolio.
+Both PAR10 scores include the 43 instances that every solver failed to solve.
+For the fraction of fastest runs, we counted only the 357 instances solved by at least one solver and gave every solver tied for the fastest runtime full credit.
 
-\begin{table}[ht]
-    \myfloatalign
-  \begin{tabularx}{\textwidth}{Xll} \toprule
-    \tableheadline{labitur bonorum pri no} & \tableheadline{que vista}
-    & \tableheadline{human} \\ \midrule
-    fastidii ea ius & germano &  demonstratea \\
-    suscipit instructior & titulo & personas \\
+Satsuma-iter+Kissat, the single best solver, achieved a PAR10 of 16,047.02 seconds and matched the fastest runtime on 35 of the 357 solved instances ($9.80\%$).
+The virtual best solver achieved a PAR10 of 5,701.09 seconds, yielding a single-best to virtual-best PAR10 ratio of $2.8147$.
+The script \path{intro_examples/selection_sat/measure_par10.py} reproduces these results using the accompanying \path{scores.csv}.
 
-    \midrule
-    quaestio philosophia & facto & demonstrated \\
+\section{LightGBM Hyperparameter Optimisation on TabArena}
+\label{sec:app:intro_hpo}
 
-    \bottomrule
-  \end{tabularx}
-  \caption[Autem usu id]{Autem usu id.}
-  \label{tab:ch0A:moreexample}
-\end{table}
+We compared the default LightGBM configuration~\citep{KeEtAl17} with a tuned configuration using the stored per-configuration results from the frozen NeurIPS 2025 TabArena benchmark~\citep{EriEtAl25}.
+For each dataset and split, the configuration with the lowest validation error was selected from the default and 200 sampled configurations.
+Ties were resolved by configuration identifier, in ascending order.
+We then compared the selected and default configurations on the corresponding held-out test split.
+Both used TabArena's common training protocol, including bagging. The comparison used one configuration per split and excluded ensembles across configurations.
 
-\section{Another Appendix Section Test}
-Equidem detraxit cu nam, vix eu delenit periculis. Eos ut vero
-constituto, no vidit propriae complectitur sea. Diceret nonummy in
-has, no qui eligendi recteque consetetur. Mel eu dictas suscipiantur,
-et sed placerat oporteat. At ipsum electram mei, ad aeque atomorum
-mea. There is also a useless Pascal listing below: \cref{lst:ch0A:useless}.
+For each dataset, we averaged the default and tuned test errors separately across its splits.
+We used the benchmark's raw error metric for each dataset, namely $1-\mathrm{ROC\ AUC}$, log loss, or root mean squared error, as applicable.
+Writing $\bar e_{\mathrm{default}}$ and $\bar e_{\mathrm{tuned}}$ for these averages, we computed the relative error reduction as
+\[
+  100\,\frac{\bar e_{\mathrm{default}}-\bar e_{\mathrm{tuned}}}
+             {\bar e_{\mathrm{default}}}\,\%.
+\]
+A negative value indicates that tuning increased mean test error. The relative reduction is undefined when the mean default error is zero.
 
-\begin{lstlisting}[float=b,language=Pascal,frame=tb,caption={A floating example (\texttt{listings} manual)},label=lst:ch0A:useless]
-for i:=maxint downto 0 do
-begin
-{ do nothing }
-end;
-\end{lstlisting}
+Tuning reduced mean test error on 50 of the 51 datasets. Across the 51 datasets, the mean and median relative reductions were $5.21\%$ and $3.12\%$, respectively, with each dataset given equal weight.
+The largest reduction was on \texttt{anneal}, where mean test log loss across 30 splits dropped from $0.05531$ to $0.03267$, a relative reduction of $40.93\%$.
+On \texttt{hiva\_agnostic}, mean test log loss increased by $0.29\%$.
+
+The script \path{intro_examples/tuning_tab_arena/compare_tuning.py} with \verb|--models LightGBM| reproduces the per-dataset comparisons using TabArena version \texttt{0.1.0}.
